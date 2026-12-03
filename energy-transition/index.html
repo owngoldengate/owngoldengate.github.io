@@ -39,19 +39,19 @@
       <a class="back" href="../#work">← All projects</a>
       <span class="meta">Data visualization · SVG, Canvas, D3.js · Fall 2026</span>
       <h1 id="title">The energy transition, in three charts</h1>
-      <p class="lede">Renewables are growing fast, but the world is still adding fossil fuel use, not replacing it. I answer three questions, each with a different web technique: hand-built SVG, raw HTML Canvas and D3.js.</p>
+      <p class="lede">Renewables are growing, but fossil fuel use is still rising. Three questions, three web techniques.</p>
     </section>
 
     <div class="tiles" aria-label="Key numbers">
-      <div class="tile"><div class="label">Renewables share of world energy</div><div class="value">14.8%</div><div class="note">in 2024, up from 7.4% in 2000</div></div>
-      <div class="tile"><div class="label">Fossil fuel share of world energy</div><div class="value">81.3%</div><div class="note">in 2024, down from 86.0% in 2000</div></div>
-      <div class="tile"><div class="label">Fossil fuel use since 2000</div><div class="value">+51%</div><div class="note">94,500 to 142,400 TWh: the share fell, the amount grew</div></div>
+      <div class="tile"><div class="label">Renewables share of world energy</div><div class="value">14.8%</div><div class="note">2024, double the 7.4% of 2000</div></div>
+      <div class="tile"><div class="label">Fossil fuel share of world energy</div><div class="value">81.3%</div><div class="note">2024, down from 86.0% in 2000</div></div>
+      <div class="tile"><div class="label">Fossil fuel use since 2000</div><div class="value">+51%</div><div class="note">The share fell; the amount still grew</div></div>
     </div>
 
     <!-- ===================== Q1: SVG ===================== -->
     <section class="viz" id="q1" aria-labelledby="q1-title">
       <div class="viz-head"><h2 id="q1-title">How has the world's energy mix changed since 1965?</h2><span class="badge">SVG · no libraries</span></div>
-      <p class="answer">Coal, oil and gas still supply about four-fifths of the world's primary energy. Wind and solar went from almost nothing in 2000 to 6.4% in 2024. Switch to <em>Share</em> to see the mix, or pick a country to compare.</p>
+      <p class="answer">Fossil fuels still supply about 80% of world energy. Wind and solar grew from 0.1% to 6.4% since 2000.</p>
       <div class="controls">
         <label>Place <select id="q1-place"></select></label>
         <div class="seg" role="group" aria-label="Units">
@@ -62,12 +62,23 @@
       <div class="legend" id="q1-legend"></div>
       <div class="chart" id="q1-chart"></div>
       <details><summary>View as table</summary><div class="table-wrap" id="q1-table"></div></details>
+      <figure class="code"><figcaption><span class="meta">js/q1-svg.js · stacking the areas by hand</span><a href="https://github.com/owngoldengate/owngoldengate.github.io/blob/main/energy-transition/js/q1-svg.js" target="_blank" rel="noopener">Full file on GitHub →</a></figcaption><pre><code><span class="c">// Stack each source on top of the ones below it</span>
+const cum = rows.map(() =&gt; 0);
+names.forEach((name, i) =&gt; {
+  const lower = cum.slice();
+  rows.forEach((r, j) =&gt; cum[j] += r.vals[i]);
+  const top    = rows.map((r, j) =&gt; `${X(r.year)},${Y(cum[j])}`);
+  const bottom = rows.map((r, j) =&gt; `${X(r.year)},${Y(lower[j])}`).reverse();
+  <span class="c">// One &lt;polygon&gt; per source, built with plain DOM calls</span>
+  el("polygon", { points: top.concat(bottom).join(" "),
+                  fill: css(colorVar(i)), stroke: css("--surface") }, svg);
+});</code></pre></figure>
     </section>
 
     <!-- ===================== Q2: CANVAS ===================== -->
     <section class="viz" id="q2" aria-labelledby="q2-title">
       <div class="viz-head"><h2 id="q2-title">Which countries are moving to renewables fastest?</h2><span class="badge">Canvas · no libraries</span></div>
-      <p class="answer">These are the 30 largest power systems, by renewable share of electricity each year. Germany (+52 points), the UK (+48) and Spain (+42) changed the most since 2000. Brazil and Norway were already mostly renewable thanks to hydropower, and Vietnam went backwards as coal power grew.</p>
+      <p class="answer">Germany, the UK and Spain gained the most since 2000. Vietnam went backwards as coal grew.</p>
       <div class="controls">
         <label>Sort by <select id="q2-sort">
           <option value="change">Change since 2000</option>
@@ -78,12 +89,25 @@
       </div>
       <div class="chart" id="q2-chart"><canvas id="q2-canvas" role="img" aria-label="Heatmap of renewable share of electricity, 30 countries, 2000 to 2024"></canvas></div>
       <details><summary>View as table</summary><div class="table-wrap" id="q2-table"></div></details>
+      <figure class="code"><figcaption><span class="meta">js/q2-canvas.js · painting cells and hit-testing the mouse</span><a href="https://github.com/owngoldengate/owngoldengate.github.io/blob/main/energy-transition/js/q2-canvas.js" target="_blank" rel="noopener">Full file on GitHub →</a></figcaption><pre><code><span class="c">// Draw at device pixels so cells stay sharp on retina screens</span>
+canvas.width = W * dpr; canvas.height = H * dpr;
+ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+rows.forEach((r, i) =&gt; r.vals.forEach((v, j) =&gt; {
+  ctx.fillStyle = rampColor(v / 100);          <span class="c">// light = 0%, dark = 100%</span>
+  ctx.beginPath();
+  ctx.roundRect(labelW + j * cellW + 1, top + i * cellH + 1, cellW - 2, cellH - 2, 2);
+  ctx.fill();
+}));
+
+<span class="c">// Canvas has no elements to hover, so map the mouse back to a cell</span>
+const j = Math.floor((x - labelW) / cellW), i = Math.floor((y - top) / cellH);</code></pre></figure>
     </section>
 
     <!-- ===================== Q3: D3 ===================== -->
     <section class="viz" id="q3" aria-labelledby="q3-title">
       <div class="viz-head"><h2 id="q3-title">Do the biggest electricity users run the cleanest grids?</h2><span class="badge">D3.js</span></div>
-      <p class="answer">Not usually. Each bubble is a country, sized by how much electricity it generates. High use paired with low renewables, as in the United States and Saudi Arabia, is common. Norway and Iceland show that high use can still be clean. Press play to watch countries move from 2000 to 2024.</p>
+      <p class="answer">Rarely. Most heavy users run mostly fossil grids; Norway and Iceland are the exceptions. Press play to watch 2000–2024.</p>
       <div class="controls">
         <button type="button" id="q3-play">▶ Play</button>
         <input type="range" id="q3-year" min="2000" max="2024" step="1" value="2024" aria-label="Year">
@@ -93,12 +117,27 @@
       <div class="legend"><span><i class="dot" style="background:var(--c1);opacity:.5"></i>Country</span><span><i class="dot" style="background:var(--highlight)"></i>Highlighted</span><span>Bubble size = total electricity generated</span></div>
       <div class="chart" id="q3-chart"></div>
       <details><summary>View as table</summary><div class="table-wrap" id="q3-table"></div></details>
+      <figure class="code"><figcaption><span class="meta">js/q3-d3.js · scales, data join and animation</span><a href="https://github.com/owngoldengate/owngoldengate.github.io/blob/main/energy-transition/js/q3-d3.js" target="_blank" rel="noopener">Full file on GitHub →</a></figcaption><pre><code>const x = d3.scaleLinear().domain([-3, 103]).range([m.l, W - m.r]);
+const y = d3.scaleLog().domain([20, maxPerPerson]).range([H - m.b, m.t]).nice();
+const r = d3.scaleSqrt().domain([0, maxGen]).range([2.5, 40]);  <span class="c">// area ∝ generation</span>
+
+<span class="c">// Key bubbles by country so they glide between years instead of redrawing</span>
+dotsG.selectAll("circle").data(byYear(year), d =&gt; d.c)
+  .join("circle")
+  .transition().duration(450)
+  .attr("cx", d =&gt; x(d.ren))
+  .attr("cy", d =&gt; y(d.pc))
+  .attr("r",  d =&gt; r(d.gen));</code></pre></figure>
     </section>
 
     <section class="method" aria-labelledby="method-title">
       <h2 id="method-title">Data and method</h2>
-      <p>Source: <a href="https://github.com/owid/energy-data">Our World in Data, Energy dataset</a> (<code>owid-energy-data.csv</code>), which compiles the Energy Institute's Statistical Review of World Energy, Ember and the U.S. EIA. Chart 1 uses primary energy consumption (substitution method), with biofuels and other renewables combined as "Other renewables." Charts 2 and 3 use electricity data, which covers far more countries than total energy. "Renewables" means hydro, wind, solar, bioenergy and other renewables; nuclear is low-carbon but not counted as renewable.</p>
-      <p>A <a href="scripts/prep_data.py">Python script</a> trims the 9 MB CSV to a 120 KB JSON file the page loads. Charts 1 and 2 are written without any chart library; chart 3 uses D3.js v7.</p>
+      <p>Data: <a href="https://github.com/owid/energy-data">Our World in Data, energy dataset</a> (latest full year 2024). Chart 1 uses total energy; charts 2 and 3 use electricity, which covers more countries. Nuclear is low-carbon but not counted as renewable.</p>
+      <figure class="code"><figcaption><span class="meta">scripts/prep_data.py · trimming 9 MB of CSV to 120 KB of JSON</span><a href="https://github.com/owngoldengate/owngoldengate.github.io/blob/main/energy-transition/scripts/prep_data.py" target="_blank" rel="noopener">Full file on GitHub →</a></figcaption><pre><code>d = pd.read_csv("owid-energy-data.csv")             <span class="c"># 23,377 rows × 130 columns</span>
+<span class="c"># Keep real countries; drop OWID regional aggregates like "World" or "Africa"</span>
+countries = d[d.iso_code.notna() &amp; ~d.iso_code.fillna("").str.startswith("OWID")]
+<span class="c"># Heatmap rows: the 30 largest power systems in 2024</span>
+big = countries[countries.year == 2024].nlargest(30, "electricity_generation")</code></pre></figure>
     </section>
 
   </div>
