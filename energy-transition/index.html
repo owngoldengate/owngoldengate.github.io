@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Energy Transition, in Three Charts · Owen McMahon</title>
+<meta name="description" content="Three interactive web visualizations (SVG, Canvas and D3.js) on how the world's energy mix is shifting toward renewables.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://owngoldengate.github.io/energy-transition/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="The Energy Transition, in Three Charts · Owen McMahon">
+<meta property="og:description" content="Three interactive web visualizations (SVG, Canvas and D3.js) on how the world's energy mix is shifting toward renewables.">
+<meta property="og:image" content="https://owngoldengate.github.io/energy-transition/img/thumb.webp">
+<meta property="og:url" content="https://owngoldengate.github.io/energy-transition/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400;0,600;0,700;1,400&family=Noto+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head">
+  <div class="wrap">
+    <a class="mark" href="../">Owen McMahon</a>
+    <nav aria-label="Site">
+      <a class="opt" href="../#about">About</a>
+      <a href="../#work">Work</a>
+      <a href="../#resume">Resume</a>
+      <a href="../#contact">Connect</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+
+    <section class="p-head" aria-labelledby="title">
+      <a class="back" href="../#work">← All projects</a>
+      <span class="meta">Data visualization · SVG, Canvas, D3.js · Fall 2026</span>
+      <h1 id="title">The energy transition, in three charts</h1>
+      <p class="lede">Renewables are growing fast, but the world is still adding fossil fuel use, not replacing it. I answer three questions, each with a different web technique: hand-built SVG, raw HTML Canvas and D3.js.</p>
+    </section>
+
+    <div class="tiles" aria-label="Key numbers">
+      <div class="tile"><div class="label">Renewables share of world energy</div><div class="value">14.8%</div><div class="note">in 2024, up from 7.4% in 2000</div></div>
+      <div class="tile"><div class="label">Fossil fuel share of world energy</div><div class="value">81.3%</div><div class="note">in 2024, down from 86.0% in 2000</div></div>
+      <div class="tile"><div class="label">Fossil fuel use since 2000</div><div class="value">+51%</div><div class="note">94,500 to 142,400 TWh: the share fell, the amount grew</div></div>
+    </div>
+
+    <!-- ===================== Q1: SVG ===================== -->
+    <section class="viz" id="q1" aria-labelledby="q1-title">
+      <div class="viz-head"><h2 id="q1-title">How has the world's energy mix changed since 1965?</h2><span class="badge">SVG · no libraries</span></div>
+      <p class="answer">Coal, oil and gas still supply about four-fifths of the world's primary energy. Wind and solar went from almost nothing in 2000 to 6.4% in 2024. Switch to <em>Share</em> to see the mix, or pick a country to compare.</p>
+      <div class="controls">
+        <label>Place <select id="q1-place"></select></label>
+        <div class="seg" role="group" aria-label="Units">
+          <button type="button" data-mode="abs" aria-pressed="true">Amount (TWh)</button>
+          <button type="button" data-mode="share" aria-pressed="false">Share (%)</button>
+        </div>
+      </div>
+      <div class="legend" id="q1-legend"></div>
+      <div class="chart" id="q1-chart"></div>
+      <details><summary>View as table</summary><div class="table-wrap" id="q1-table"></div></details>
+    </section>
+
+    <!-- ===================== Q2: CANVAS ===================== -->
+    <section class="viz" id="q2" aria-labelledby="q2-title">
+      <div class="viz-head"><h2 id="q2-title">Which countries are moving to renewables fastest?</h2><span class="badge">Canvas · no libraries</span></div>
+      <p class="answer">These are the 30 largest power systems, by renewable share of electricity each year. Germany (+52 points), the UK (+48) and Spain (+42) changed the most since 2000. Brazil and Norway were already mostly renewable thanks to hydropower, and Vietnam went backwards as coal power grew.</p>
+      <div class="controls">
+        <label>Sort by <select id="q2-sort">
+          <option value="change">Change since 2000</option>
+          <option value="latest">Share in 2024</option>
+          <option value="name">Country name</option>
+        </select></label>
+        <span class="legend"><span>0%</span><canvas class="ramp" id="q2-ramp" width="160" height="10"></canvas><span>100% renewable electricity</span></span>
+      </div>
+      <div class="chart" id="q2-chart"><canvas id="q2-canvas" role="img" aria-label="Heatmap of renewable share of electricity, 30 countries, 2000 to 2024"></canvas></div>
+      <details><summary>View as table</summary><div class="table-wrap" id="q2-table"></div></details>
+    </section>
+
+    <!-- ===================== Q3: D3 ===================== -->
+    <section class="viz" id="q3" aria-labelledby="q3-title">
+      <div class="viz-head"><h2 id="q3-title">Do the biggest electricity users run the cleanest grids?</h2><span class="badge">D3.js</span></div>
+      <p class="answer">Not usually. Each bubble is a country, sized by how much electricity it generates. High use paired with low renewables, as in the United States and Saudi Arabia, is common. Norway and Iceland show that high use can still be clean. Press play to watch countries move from 2000 to 2024.</p>
+      <div class="controls">
+        <button type="button" id="q3-play">▶ Play</button>
+        <input type="range" id="q3-year" min="2000" max="2024" step="1" value="2024" aria-label="Year">
+        <span class="year-out" id="q3-year-out">2024</span>
+        <label>Highlight <select id="q3-focus"></select></label>
+      </div>
+      <div class="legend"><span><i class="dot" style="background:var(--c1);opacity:.5"></i>Country</span><span><i class="dot" style="background:var(--highlight)"></i>Highlighted</span><span>Bubble size = total electricity generated</span></div>
+      <div class="chart" id="q3-chart"></div>
+      <details><summary>View as table</summary><div class="table-wrap" id="q3-table"></div></details>
+    </section>
+
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">Data and method</h2>
+      <p>Source: <a href="https://github.com/owid/energy-data">Our World in Data, Energy dataset</a> (<code>owid-energy-data.csv</code>), which compiles the Energy Institute's Statistical Review of World Energy, Ember and the U.S. EIA. Chart 1 uses primary energy consumption (substitution method), with biofuels and other renewables combined as "Other renewables." Charts 2 and 3 use electricity data, which covers far more countries than total energy. "Renewables" means hydro, wind, solar, bioenergy and other renewables; nuclear is low-carbon but not counted as renewable.</p>
+      <p>A <a href="scripts/prep_data.py">Python script</a> trims the 9 MB CSV to a 120 KB JSON file the page loads. Charts 1 and 2 are written without any chart library; chart 3 uses D3.js v7.</p>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="meta">© 2026 Owen McMahon</span>
+    <span class="meta">San Francisco, CA · Boulder, CO</span>
+  </div>
+</footer>
+
+<div class="tip" id="tip" role="status"></div>
+<script src="js/common.js"></script>
+<script src="js/q1-svg.js"></script>
+<script src="js/q2-canvas.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="js/q3-d3.js"></script>
+<script>
+  fetch("data/energy.json").then(r => r.json()).then(data => {
+    drawQ1(data); drawQ2(data); drawQ3(data);
+    document.fonts.ready.then(() => redrawers.forEach(f => f()));
+  });
+</script>
+</body>
+</html>
